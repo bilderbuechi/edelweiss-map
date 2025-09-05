@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edelweiss Flugziele Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    #map { height: 100vh; }
+    .visited { color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([20, 0], 2); // Weltkarte
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Beispielhafte Edelweiss-Ziele (du kannst sie erweitern!)
+    const destinations = [
+      { city: "Zürich", country: "Schweiz", lat: 47.3769, lon: 8.5417 },
+      { city: "Cancún", country: "Mexiko", lat: 21.1619, lon: -86.8515 },
+      { city: "Kapstadt", country: "Südafrika", lat: -33.9249, lon: 18.4241 },
+      { city: "Phuket", country: "Thailand", lat: 7.8804, lon: 98.3923 },
+      { city: "Vancouver", country: "Kanada", lat: 49.2827, lon: -123.1207 }
+    ];
+
+    // Lade besuchte Ziele aus localStorage
+    const visited = JSON.parse(localStorage.getItem("visitedDestinations") || "[]");
+
+    destinations.forEach(dest => {
+      const isVisited = visited.includes(dest.city);
+      const marker = L.marker([dest.lat, dest.lon]).addTo(map);
+      marker.bindPopup(`
+        <strong>${dest.city}, ${dest.country}</strong><br/>
+        <button onclick="markVisited('${dest.city}')">
+          ${isVisited ? '✅ Bereits besucht' : '✔️ Als besucht markieren'}
+        </button>
+      `);
+    });
+
+    window.markVisited = function(city) {
+      if (!visited.includes(city)) {
+        visited.push(city);
+        localStorage.setItem("visitedDestinations", JSON.stringify(visited));
+        alert(`${city} wurde als besucht markiert!`);
+        location.reload(); // Seite neu laden, um Marker zu aktualisieren
+      }
+    };
+  </script>
+</body>
+</html>
